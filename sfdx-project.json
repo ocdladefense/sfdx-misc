@@ -1,22 +1,15 @@
 {
-  "name": "MyPackage",
+  "name": "OCDLA Misc",
   "namespace": "",
   "packageDirectories": [
     {
       "path": "sfdx-source/Modules/default",
-      "package": "My Package",
-      "versionName": "Fall '24",
+      "package": "OCDLA Misc",
+      "versionName": "Fall '25",
       "versionNumber": "0.1.0.NEXT",
       "default": false,
-      "versionDescription": "A concise description of my package.",
-      "dependencies": [
-        {
-            "package": "Json"
-        },
-        {
-            "package": "Http"
-        }
-      ]
+      "versionDescription": "Miscellaneous utilities.",
+      "dependencies": []
     },
     {
         "path": "sfdx-source/unpackaged",

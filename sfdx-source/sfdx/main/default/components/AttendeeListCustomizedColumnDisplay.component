@@ -1,0 +1,24 @@
+<apex:component >
+    
+    <!---
+
+
+                        <apex:repeat value="{!cols}" var="col">
+                            <apex:column styleClass="min-width field-{!colMetadata[col].machineName}" rendered="{!colMetadata[col].isVisible}">
+                                <apex:facet name="header"><a href="#" onclick="orderBy('{!col}'); return false;">{!BLANKVALUE(colMetadata[col].alias,col)}</a></apex:facet>
+                                
+                                <apex:outputPanel rendered="{!AND(NOT(ISBLANK(colMetadata[col].fieldType)),colMetadata[col].fieldType='Date')}">
+                                    <input name="{!colMetadata[col].machineName}" type="text" value="{!IF(ISBLANK(YEAR(line[col])),'',TEXT(MONTH(line[col])) & '/' & TEXT(DAY(line[col])) & '/' & RIGHT(TEXT(YEAR(line[col])),2))}" />
+                                </apex:outputPanel>
+                                <apex:outputPanel html-data-line-id="{!line.Id}" rendered="{!AND(ISBLANK(colMetadata[col].fieldType),ISBLANK(colMetadata[col].references))}">
+                                    <input name="{!colMetadata[col].machineName}" type="text" value="{!line[col]}" />
+                                </apex:outputPanel>
+                                <apex:outputText styleClass="min-width" escape="false" rendered="{!NOT(ISBLANK(colMetadata[col].references))}">
+                                    <a href="/{!line[colMetadata[col].references]}">{!line[col]}</a>
+                                </apex:outputText>
+                            </apex:column>
+                        </apex:repeat>
+
+
+--->
+</apex:component>

@@ -1,0 +1,29 @@
+<apex:component controller="AttendeeListFilterFormController">
+	<apex:attribute name="theEventId" assignTo="{!eventId}" description="The Event ID for which to describe tickets." type="Id" required="True" />
+    <apex:attribute name="theSelectedProduct2Ids" type="String" description="Comma separated list of previously-selected ids." required="False" default="" />
+                                                                               
+            <apex:selectList size="15" styleClass="event-picker" id="event-picker" value="{!eventId}" multiselect="false">
+                <apex:selectOptions value="{!events}" />
+            </apex:selectList>
+      <div style="display:block;">
+          &nbsp;
+    </div>
+    
+    <div style="margin:30px;">
+        
+
+    <h2 style="font-size: 14pt;">
+        Select one of more tickets to filter by (optional):
+    </h2>
+            <div >
+               <ul id="ticket-type-filter">
+                   <apex:repeat value="{!tickets}" var="prod">
+                       <li class="event-ticket {!IF(CONTAINS(theSelectedProduct2Ids, prod.Id), 'selected', '')}">
+                           <a data-product2-id="{!prod.Id}" href="#">{!prod.Name}</a>
+                       </li>
+                   </apex:repeat>
+               </ul>
+            </div>
+        
+    </div>
+</apex:component>

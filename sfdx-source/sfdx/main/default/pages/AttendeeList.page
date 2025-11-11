@@ -1,0 +1,248 @@
+<apex:page controller="AttendeeListController" title="Attendee Lists" sidebar="False">
+    
+    <apex:variable var="domain" value="{!IF($Setup.Ocdla_Apps__c.Ocdla_Force_Use_of_Test_Server__c,
+   		$Setup.Ocdla_Apps__c.Ocdla_Test_Application_Server__c,
+      	$Setup.Ocdla_Apps__c.Ocdla_Production_Application_Server__c)}" />
+    <apex:variable var="cacheKey" value="{!$Setup.Ocdla_Apps__c.Ocdla_Cache_Random__c}" />
+    
+    <apex:includeScript value="//code.jquery.com/jquery-2.2.3.min.js" />
+    <apex:includeScript html-type="module" value="//membertest.ocdla.org/sites/default/modules/attendees/app-attendees.js" />
+    <!--- <apex:includeScript value="//{!domain}/sites/default/modules/list-view/js/app.js" /> --->
+    <apex:stylesheet value="//membertest.ocdla.org/sites/default/modules/attendees/attendees.css" />
+    <apex:includeScript value="/soap/ajax/64.0/connection.js" />
+    <apex:includeScript value="/soap/ajax/64.0/apex.js" />
+    
+     
+    <h2 style="font-size:2.0em;margin-bottom:50px;">
+        Attendee Lists
+    </h2>
+
+    <!--- var colMetadata = {!colMetadataJson}; --->    
+    <script>
+		sforce.connection.sessionId = "{!$Api.Session_ID}";
+    
+    function validateAndSubmit() {
+        
+        let elem = document.querySelector('form[id*="filterForm"] input[id*="selectedProduct2Ids"]');
+        elem.value = [...document.querySelectorAll('.event-ticket.selected a')].map((item) => item.dataset.product2Id).join(',');
+ 
+        return true;
+        
+        }
+    </script>
+    
+    <style type="text/css">
+    	td {
+        	padding:5px;
+        	border-bottom: 1px solid #ccc;
+        }
+        table {
+        	border-collapse: collapse;
+        }
+        thead {
+        	background-color: #ccc;
+        	position: sticky;
+        	top: 0px;
+        	padding-top: 3px;
+        	padding-bottom: 3px;
+        }
+        #attendee-form tr {
+        	cursor:pointer;
+        	
+        }
+        #attendee-form tr:hover {
+        	background-color: #ddd;
+        }
+    </style>
+
+<div style="margin-top:15px; margin-bottom:20px;">
+    
+
+    <apex:form id="filterForm">
+        <c:AttendeeListFilterForm theEventId="{!eventId}" theSelectedProduct2Ids="{!selectedProduct2Ids}" />
+        
+        <apex:inputHidden id="selectedProduct2Ids" value="{!selectedProduct2Ids}" />
+        <apex:commandButton style="font-size: 14pt; padding:4px; margin-left:20px;" action="{!doPost}" value="Submit" onclick="return validateAndSubmit();" />
+
+    </apex:form>
+    </div>
+    
+    
+<!---	<apex:form id="theForm" style="margin-top:25px;"> --->
+        
+        <div id="attendee-form">
+               
+            <apex:variable var="rowcount" value="{!1}" />
+			
+            <apex:pageBlock id="theTable" rendered="true">
+                    <apex:dataTable value="{!lines}" var="line" rowClasses="odd,even">
+                        
+                        
+                        <apex:column style="width='55px;'" styleClass="line-id-{!line.Id}"> 
+                            <apex:facet name="header">#</apex:facet>        
+                            {!rowcount} <apex:variable var="rowcount" value="{!rowcount+1}" />
+                        </apex:column> 
+                        
+                        <apex:column style="width='40px;'">
+                            <apex:facet name="header">&nbsp;</apex:facet>
+                            <input id="checkbox-{!rowcount}" type="checkbox" class="line-checkbox" data-line-id="{!line.Id}" value="{!rowcount}" />
+                        </apex:column> 
+
+                        
+                        <apex:column style="width='55px;'">
+                            <apex:facet name="header">Email</apex:facet>
+                            <apex:outputText style="width='60px;'" escape="false">
+                                <a data-line-id="{!line.Id}" class="preview-button" id="preview-button-{!line.Id}" href="#" >Preview</a><br />
+                                <a data-line-id="{!line.Id}" class="test-button" id="test-button-{!line.Id}" href="#" >Test</a><br />
+                                <a data-line-id="{!line.Id}" class="send-button" id="send-button-{!line.Id}" href="#" >Send</a>
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        
+                        <apex:column >
+                            <apex:facet name="header"><a href="#" onclick="orderBy('Data__c'); return false;">Event<br />Manager</a></apex:facet>
+                            <apex:outputText escape="false">
+                                <a target="_new" href="/apex/EventManager?contactId={!line.Contact__c}&eventId={!line.Product2.Event__c}">Manage</a>
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Order.EffectiveDate'); return false;">Date</a>
+                            </apex:facet>
+                                <apex:outputLink value="/{!line.OrderId}">
+                                    <apex:outputText escape="False" value="{0,date,short}">
+                                        <apex:param value="{!line.Order.EffectiveDate}" /> 
+                                	</apex:outputText>
+                                </apex:outputLink>
+                        </apex:column>
+                          
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('OrderItemNumber'); return false;">Line</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <apex:outputLink value="/{!line.Id}">{!line.OrderItemNumber}</apex:outputLink>
+                            </apex:outputText>
+                        </apex:column>
+                        
+
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Order.OrderNumber'); return false;">Order</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <apex:outputLink value="/{!line.OrderId}">{!line.Order.OrderNumber}</apex:outputLink>
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('LastName'); return false;">Contact</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <apex:outputLink value="/{!line.Contact__c}">{!line.Contact__r.Name}</apex:outputLink>
+                            </apex:outputText>
+                        </apex:column>
+
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('ConfirmationSentDate__c'); return false;">Last Confirm</a>
+                            </apex:facet>
+                            <apex:outputText rendered="{!!ISBLANK(line.ConfirmationSentDate__c)}" escape="False" value="{0,date,short}" styleClass="confirmationsentdate-c">
+                                <apex:param value="{!line.ConfirmationSentDate__c}" /> 
+                            </apex:outputText>
+                            <apex:outputText rendered="{!ISBLANK(line.ConfirmationSentDate__c)}" value="" styleClass="confirmationsentdate-c" />
+                        </apex:column>                        
+
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Email'); return false;">Email</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <apex:outputLink value="/{!line.Contact__c}">{!BLANKVALUE(line.Email__c, BLANKVALUE(line.Contact__r.Email, line.Order.BillToContact.Email))}</apex:outputLink>
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Description'); return false;">Description</a>
+                            </apex:facet>
+                            <apex:outputText value="{!line.Description}" escape="false" />
+                        </apex:column>
+                        
+
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('UnitPrice'); return false;">Price</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <apex:outputLink value="/{!line.Id}">{!line.UnitPrice}</apex:outputLink>
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Quantity'); return false;">Quantity</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <apex:outputLink value="/{!line.Id}">{!line.Quantity}</apex:outputLink>
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Note_1__c'); return false;">Note 1</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <input class="order-item-input" style="max-width:75px;" name="Note_1__c-{!line.Id}" id="Note_1__c-{!line.Id}" value="{!line.Note_1__c}" size="20" />
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Note_2__c'); return false;">Note 2</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <input class="order-item-input" style="max-width:75px;" name="Note_2__c-{!line.Id}" id="Note_2__c-{!line.Id}" value="{!line.Note_2__c}" size="20" />
+                            </apex:outputText>
+                        </apex:column>
+                        
+                        
+                        <apex:column >
+                            <apex:facet name="header">
+                                <a href="#" onclick="orderBy('Note_3__c'); return false;">Note 3</a>
+                            </apex:facet>
+                            <apex:outputText escape="false">
+                                <input class="order-item-input" style="max-width:75px;" name="Note_3__c-{!line.Id}" id="Note_3__c-{!line.Id}" value="{!line.Note_3__c}" size="20" />
+                            </apex:outputText>
+                        </apex:column>
+                        
+
+                        <!--- <c:customizedFieldDisplayAKAListView; see ClickpdxOrderItems for more details. /> --->
+                       
+                    </apex:dataTable>
+                </apex:pageBlock>
+
+        </div>
+
+     
+    
+            
+        <div class="toolbar" id="attendee-toolbar">
+            <div class="content">
+                <button id="send-tests">Test emails</button>
+                <button id="send-emails">Send emails</button>
+                <button id="do-autofill-names">
+                    Autofill Names
+                </button>
+      
+            </div>
+        </div>
+    
+    
+</apex:page>
